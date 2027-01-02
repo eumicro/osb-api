@@ -70,6 +70,8 @@ publish_ids=(
   osbWfOsbProvision osbWfOsbDeprovision osbWfOsbUpdate
   osbWfOsbBind osbWfOsbUnbind osbWfOsbGetInstance osbWfOsbGetBinding
   osbWfOsbInstanceLastOp osbWfOsbBindingLastOp
+  osbWfDomainProvision osbWfDomainDeprovision osbWfDomainUpdate
+  osbWfDomainGetInstance osbWfDomainInstanceLastOp
 )
 
 failed=0
@@ -127,6 +129,8 @@ wait_webhooks_ready() {
     osb-kc-provision
     osb-platform-provision
     osb-platform-deprovision
+    osb-domain-provision
+    osb-domain-deprovision
   )
   local attempt
   for attempt in $(seq 1 40); do
