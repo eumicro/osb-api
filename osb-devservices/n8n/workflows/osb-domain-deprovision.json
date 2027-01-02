@@ -1,0 +1,109 @@
+{
+  "id": "osbWfDomainDeprovision",
+  "name": "OSB Domain Service Deprovision",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "osb-domain-deprovision",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "WebhookosbWfDomainDeprovision",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        200,
+        300
+      ],
+      "webhookId": "osb-domain-deprovision"
+    },
+    {
+      "parameters": {
+        "templateId": "tpl-domain-stack",
+        "clientId": "k8s-local-dev"
+      },
+      "id": "ClientStack",
+      "name": "OSB Kubernetes",
+      "type": "CUSTOM.osbKubernetes",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "templateId": "tpl-domain-realm-delete",
+        "clientId": "http-keycloak-admin"
+      },
+      "id": "ClientRealm",
+      "name": "OSB HTTP Realm",
+      "type": "CUSTOM.osbHttp",
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, kind: 'DEPROVISION', operationId: $json.operationId, scenario: 'domain', last: $json.clientResult } }}",
+        "options": {}
+      },
+      "id": "RespondDeprovision",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "OSB Kubernetes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OSB Kubernetes": {
+      "main": [
+        [
+          {
+            "node": "OSB HTTP Realm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OSB HTTP Realm": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
